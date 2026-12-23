@@ -19,7 +19,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           enable-cache: false
-          python-version: "3.13"
+          python-version: "3.15"
       - id: version
         run: |
           test "v$(uv version --short)" = "$GITHUB_REF_NAME"
@@ -38,7 +38,7 @@ jobs:
       - run: uv run ruff format --check src python_tests
       - run: uv build
       - run: uvx twine check --strict dist/*
-      - run: uv run --no-project --with dist/*.whl --with pytest --with 'Django==5.2.*' pytest
+      - run: uv run --no-project --with dist/*.whl --with pytest --with 'Django==6.1.*' pytest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: distributions

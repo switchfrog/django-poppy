@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33"]
 build-backend = "hatchling.build"
 
 [project]
@@ -41,7 +41,7 @@ Source = "https://github.com/switchfrog/django-poppy"
 Issues = "https://github.com/switchfrog/django-poppy/issues"
 
 [dependency-groups]
-dev = ["django-stubs>=5.2", "mypy>=1.15", "pyright>=1.1.400", "pytest>=8", "ruff>=0.14"]
+dev = ["django-stubs>=6.0.9", "mypy>=2.5", "pyright>=1.1.414", "pytest>=9.0.3", "ruff>=0.17.8"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "python_tests"]
