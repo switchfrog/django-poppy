@@ -6,6 +6,8 @@ Serving a static `poppy.json` file breaks down when staging hosts advertise your
 
 Supports Python 3.10+ and Django 4.2+.
 
+Using `django-allauth`? The companion `django-allauth-poppy` (not yet released) adds `allauth.idp.oidc` issuer metadata and a `login_browser` session-join helper. It uses `ALLAUTH_POPPY` instead of `POPPY` and replaces this middleware.
+
 ## Setup
 
 ```sh
@@ -15,6 +17,9 @@ pip install django-poppy
 Add `"django_poppy"` to `INSTALLED_APPS`, configure `POPPY`, and insert `PoppyMiddleware` right after `SecurityMiddleware` in `settings.py`:
 
 ```python
+# settings.py
+ALLOWED_HOSTS = ["example.com", "127.0.0.1", "localhost"]
+
 INSTALLED_APPS = [
     # ...
     "django_poppy",
@@ -44,7 +49,7 @@ Place `PoppyMiddleware` after `SecurityMiddleware` (and after `django-cors-heade
 
 ### Testing locally
 
-Opening `http://127.0.0.1:8000/.well-known/poppy.json` directly in a browser returns `404` because `127.0.0.1:8000` isn't in `POPPY`'s allowed hosts. Add `"example.com"` alongside `"127.0.0.1"` and `"localhost"` in your local `ALLOWED_HOSTS`, start `python manage.py runserver`, and pass `-H 'Host: example.com'` to `curl`:
+Opening `http://127.0.0.1:8000/.well-known/poppy.json` directly in a browser returns `404` because `127.0.0.1:8000` isn't in `POPPY`'s allowed hosts. With `"example.com"` in `ALLOWED_HOSTS`, start `python manage.py runserver` and pass `-H 'Host: example.com'` to `curl`:
 
 ```sh
 curl -H 'Host: example.com' http://127.0.0.1:8000/.well-known/poppy.json
@@ -62,10 +67,19 @@ curl -H 'Host: example.com' http://127.0.0.1:8000/.well-known/poppy.json
 
 To open the endpoint directly in a browser locally, set `"hosts": ["example.com", "127.0.0.1:8000"]` in your local development `POPPY` settings (`localhost` is rejected because Poppy requires a dotted domain or canonical IPv4 address).
 
+To run the full HTTP probe suite—host isolation, `HEAD` parity, and `404` caching—against your local server (requires Node.js 22.18+), use [`poppy-conformance`](https://github.com/switchfrog/poppy-conformance):
+
+```sh
+npx poppy-conformance --url http://127.0.0.1:8000 --host example.com
+```
+
 ## Advertising APIs and OAuth
 
 ```python
-POPPY = {
+# settings.py
+from django_poppy import PoppySettings
+
+POPPY: PoppySettings = {
     "organization": {
         "name": "Example",
         "domain": "example.com",
@@ -137,13 +151,14 @@ With `oauth` configured, the two routes emit:
 
 `scopes_supported` is optional: omitting it or passing `[]` leaves that key out of `oauth-protected-resource` so agents read supported scopes from your OAuth issuer's server metadata instead.
 
-In Poppy 1.0, `auth.issuer` also anchors a company's canonical identity across domains. Setting `"disabled": True` inside `oauth` keeps returning `200` with your issuer identity on both routes while adding `"disabled": True` under `auth` in `poppy.json` so agents know sign-in is paused or turned off (leave `scopes_supported` out when `disabled` is `True`).
+In Poppy 1.0, `auth.issuer` also anchors a company's canonical identity across domains. Setting `"disabled": True` inside `oauth` keeps returning `200` with your issuer identity on both routes while adding `"disabled": true` under `auth` in `poppy.json` so agents know sign-in is paused or turned off (leave `scopes_supported` out when `disabled` is `True`).
 
 ## Settings reference
 
 For static type checking with mypy or pyright, import `PoppySettings` from `django_poppy`:
 
 ```python
+# settings.py
 from django_poppy import PoppySettings
 
 POPPY: PoppySettings = {
